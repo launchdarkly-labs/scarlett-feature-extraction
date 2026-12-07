@@ -1,8 +1,10 @@
 # Sales Call Transcript Extractor
 
+> Read the full tutorial on LaunchDarkly Docs: [Build a structured data extraction pipeline with Vercel AI SDK and LaunchDarkly AI configs](https://launchdarkly.com/docs/tutorials/data-extraction-pipeline?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline) · [Sign up for a free LaunchDarkly account](https://app.launchdarkly.com/signup?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline)
+
 **Transform sales call transcripts into actionable CSV data with AI-powered sentiment analysis, business insights, and deal prediction.**
 
-Built with **LaunchDarkly AI Configs** and **Vercel AI Gateway** for dynamic schema management. Uses `@launchdarkly/ai-server` with a custom Vercel AI Gateway handler and intelligent tool selection. Includes ML model training for deal prediction using CatBoost.
+Built with **LaunchDarkly AI configs** and **Vercel AI Gateway** for dynamic schema management. Uses `@launchdarkly/ai-server` 1.x with a custom Vercel AI Gateway structured-output handler and intelligent tool selection. Includes ML model training for deal prediction using CatBoost.
 
 ## What You Get
 
@@ -165,8 +167,8 @@ npx vercel --prod
 ```
 
 **Vercel Setup:**
-1. Add `LAUNCHDARKLY_SDK_KEY` in project settings
-2. `VERCEL_OIDC_TOKEN` auto-provided in production
+1. Add `LD_SDK_KEY` (or `LAUNCHDARKLY_SDK_KEY`) in project settings
+2. Add `AI_GATEWAY_API_KEY` in project settings (`VERCEL_OIDC_TOKEN` does not authenticate to Vercel AI Gateway in production deployments)
 3. Build configured with `.npmrc` and `next.config.js`
 
 **Production URL**: https://vercel-tan-beta-71.vercel.app

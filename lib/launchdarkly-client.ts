@@ -20,8 +20,9 @@ import { generateText, jsonSchema, Output } from "ai";
 /**
  * Map a LaunchDarkly provider name to a Vercel AI Gateway provider slug.
  *
- * Inlined from the old VercelProvider.mapProvider. The current AI SDK has no
- * Vercel handler package, so the one mapping it supplied lives here now.
+ * This app uses a custom handler rather than @launchdarkly/ai-vercel-messages
+ * because it passes the LaunchDarkly tool's JSON schema to Vercel AI SDK's
+ * structured Output.object() API over Vercel AI Gateway.
  */
 function mapProvider(ldProviderName: string): string {
   const lowercased = ldProviderName.toLowerCase();
@@ -211,11 +212,12 @@ let initializationPromise: Promise<void> | null = null;
 
 function getLDClient(): ld.LDClient {
   if (!ldClientInstance) {
-    const sdkKey = process.env.LAUNCHDARKLY_SDK_KEY?.trim();
+    const sdkKey =
+      process.env.LD_SDK_KEY?.trim() || process.env.LAUNCHDARKLY_SDK_KEY?.trim();
 
     if (!sdkKey) {
       throw new Error(
-        "No LaunchDarkly SDK key found. Set LAUNCHDARKLY_SDK_KEY environment variable."
+        "No LaunchDarkly SDK key found. Set LD_SDK_KEY (or LAUNCHDARKLY_SDK_KEY) environment variable."
       );
     }
 
