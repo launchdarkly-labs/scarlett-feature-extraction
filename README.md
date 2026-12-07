@@ -1,6 +1,6 @@
 # Sales Call Transcript Extractor
 
-> Read the full tutorial on LaunchDarkly Docs: [Build a structured data extraction pipeline with Vercel AI SDK and LaunchDarkly AI configs](https://launchdarkly.com/docs/tutorials/data-extraction-pipeline?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline) · [Sign up for a free LaunchDarkly account](https://app.launchdarkly.com/signup?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline)
+> Read the full tutorial on LaunchDarkly Docs: [Build a data extraction pipeline with Vercel AI SDK and LaunchDarkly AI configs](https://launchdarkly.com/docs/tutorials/data-extraction-pipeline?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline) · [Sign up for a free LaunchDarkly account](https://app.launchdarkly.com/signup?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline)
 
 **Transform sales call transcripts into actionable CSV data with AI-powered sentiment analysis, business insights, and deal prediction.**
 
@@ -25,7 +25,7 @@ pip install catboost scikit-learn pandas numpy joblib requests python-dotenv
 # 2. Configure environment variables
 cp .env.example .env
 # Add your keys to .env:
-#   LAUNCHDARKLY_SDK_KEY=sdk-xxxxx
+#   LD_SDK_KEY=sdk-xxxxx (or LAUNCHDARKLY_SDK_KEY)
 #   LD_API_KEY=api-xxxxx (for bootstrap only)
 #   LD_PROJECT_KEY=your-project (for bootstrap only)
 #   AI_GATEWAY_API_KEY=vck_xxxxx (Vercel dashboard > AI Gateway > API keys)
@@ -113,7 +113,7 @@ python bootstrap/create_unified_config.py
 
 ```bash
 # LaunchDarkly
-LAUNCHDARKLY_SDK_KEY=sdk-xxxxx       # Runtime SDK key
+LD_SDK_KEY=sdk-xxxxx                 # Runtime SDK key (or LAUNCHDARKLY_SDK_KEY)
 LD_API_KEY=api-xxxxx                 # For bootstrap script only
 LD_PROJECT_KEY=your-project          # For bootstrap script only
 
@@ -282,7 +282,7 @@ npx vercel env pull  # Refreshes token
 **"Unified extraction config not found"**
 ```bash
 python bootstrap/create_unified_config.py
-# Check LAUNCHDARKLY_SDK_KEY is set
+# Check LD_SDK_KEY (or LAUNCHDARKLY_SDK_KEY) is set
 ```
 
 **"No transcripts were successfully processed"**
@@ -292,8 +292,8 @@ python bootstrap/create_unified_config.py
 
 **LaunchDarkly connection issues**
 ```bash
-# Verify SDK key
-echo $LAUNCHDARKLY_SDK_KEY
+# Verify SDK key (LD_SDK_KEY or LAUNCHDARKLY_SDK_KEY)
+echo "${LD_SDK_KEY:-$LAUNCHDARKLY_SDK_KEY}"
 
 # Test initialization
 npm run dev

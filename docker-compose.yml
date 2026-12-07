@@ -17,6 +17,7 @@ services:
     environment:
       - NODE_ENV=development
       - DOCKER=true
+      - LD_SDK_KEY=${LD_SDK_KEY}
       - LAUNCHDARKLY_SDK_KEY=${LAUNCHDARKLY_SDK_KEY}
       - AI_GATEWAY_API_KEY=${AI_GATEWAY_API_KEY}
       # VERCEL_OIDC_TOKEN is read from mounted .env.local by Next.js at runtime
@@ -40,6 +41,7 @@ services:
     environment:
       - LD_API_KEY=${LD_API_KEY}
       - LD_PROJECT_KEY=${LD_PROJECT_KEY}
+      - LD_SDK_KEY=${LD_SDK_KEY}
       - LAUNCHDARKLY_SDK_KEY=${LAUNCHDARKLY_SDK_KEY}
       - AI_GATEWAY_API_KEY=${AI_GATEWAY_API_KEY}
     env_file:
