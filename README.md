@@ -1,12 +1,14 @@
 # Sales Call Transcript Extractor
 
+> Read the full tutorial on LaunchDarkly Docs: [Build a data extraction pipeline with Vercel AI SDK and LaunchDarkly AI configs](https://launchdarkly.com/docs/tutorials/data-extraction-pipeline?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline) · [Sign up for a free LaunchDarkly account](https://app.launchdarkly.com/signup?utm_source=github&utm_medium=referral&utm_campaign=devrel_fy27&utm_content=scarlett_data-extraction-pipeline)
+
 **Transform sales call transcripts into actionable CSV data with AI-powered sentiment analysis, business insights, and deal prediction.**
 
-Built with **LaunchDarkly AI Configs** and **Vercel AI Gateway** for dynamic schema management. Uses `@launchdarkly/ai-server` with a custom Vercel AI Gateway handler and intelligent tool selection. Includes ML model training for deal prediction using CatBoost.
+Built with **LaunchDarkly AI configs** and **Vercel AI Gateway** for dynamic schema management. Uses `@launchdarkly/ai-server` 1.x with a custom Vercel AI Gateway structured-output handler and intelligent tool selection. Includes ML model training for deal prediction using CatBoost.
 
 ## What You Get
 
-📊 **40-65 structured data fields per call** including sentiment scores, deal signals, engagement metrics, and call-specific insights - all exportable as CSV for your CRM or analytics tools.
+📊 **50-70 structured data fields per call** including sentiment scores, deal signals, engagement metrics, and call-specific insights - all exportable as CSV for your CRM or analytics tools.
 
 ---
 
@@ -23,7 +25,7 @@ pip install catboost scikit-learn pandas numpy joblib requests python-dotenv
 # 2. Configure environment variables
 cp .env.example .env
 # Add your keys to .env:
-#   LAUNCHDARKLY_SDK_KEY=sdk-xxxxx
+#   LD_SDK_KEY=sdk-xxxxx (or LAUNCHDARKLY_SDK_KEY)
 #   LD_API_KEY=api-xxxxx (for bootstrap only)
 #   LD_PROJECT_KEY=your-project (for bootstrap only)
 #   AI_GATEWAY_API_KEY=vck_xxxxx (Vercel dashboard > AI Gateway > API keys)
@@ -61,7 +63,7 @@ Upload Transcripts (.txt or .md)
     ↓
 AI analyzes content and selects appropriate schema
     ↓
-Extracts 40-65 fields in single LLM call
+Extracts 50-70 fields in single LLM call
     ↓
 CSV downloads automatically
 ```
@@ -72,12 +74,12 @@ The AI automatically selects the best schema based on transcript content:
 
 | Schema | Type | Fields | Use Case |
 |--------|------|--------|----------|
-| **A** | Prospecting | ~43 | Cold outreach, first contact, gatekeeper conversations |
-| **B** | Discovery | ~48 | BANT qualification, needs assessment, pain point identification |
-| **C** | Demo | ~58 | Product demonstrations, feature walkthroughs, POC discussions |
-| **D** | Proposal | ~53 | Pricing negotiations, contract terms, commercial discussions |
-| **E** | Technical | ~63 | Architecture reviews, integration planning, technical deep-dives |
-| **F** | Customer Success | ~53 | QBRs, renewal discussions, expansion opportunities |
+| **A** | Prospecting | 50 | Cold outreach, first contact, gatekeeper conversations |
+| **B** | Discovery | 55 | BANT qualification, needs assessment, pain point identification |
+| **C** | Demo | 65 | Product demonstrations, feature walkthroughs, POC discussions |
+| **D** | Proposal | 60 | Pricing negotiations, contract terms, commercial discussions |
+| **E** | Technical | 70 | Architecture reviews, integration planning, technical deep-dives |
+| **F** | Customer Success | 60 | QBRs, renewal discussions, expansion opportunities |
 
 **Core Fields** (in all schemas):
 - **Identity**: transcript_id, customer_company_name, salesperson_name, call_date
@@ -111,7 +113,7 @@ python bootstrap/create_unified_config.py
 
 ```bash
 # LaunchDarkly
-LAUNCHDARKLY_SDK_KEY=sdk-xxxxx       # Runtime SDK key
+LD_SDK_KEY=sdk-xxxxx                 # Runtime SDK key (or LAUNCHDARKLY_SDK_KEY)
 LD_API_KEY=api-xxxxx                 # For bootstrap script only
 LD_PROJECT_KEY=your-project          # For bootstrap script only
 
@@ -165,8 +167,8 @@ npx vercel --prod
 ```
 
 **Vercel Setup:**
-1. Add `LAUNCHDARKLY_SDK_KEY` in project settings
-2. `VERCEL_OIDC_TOKEN` auto-provided in production
+1. Add `LD_SDK_KEY` (or `LAUNCHDARKLY_SDK_KEY`) in project settings
+2. Add `AI_GATEWAY_API_KEY` in project settings (Vercel AI Gateway accepts deployment OIDC tokens, but this app's `gatewayApiKey()` does not read the request-scoped OIDC token, so a gateway API key is required on deployments)
 3. Build configured with `.npmrc` and `next.config.js`
 
 **Production URL**: https://vercel-tan-beta-71.vercel.app
@@ -240,7 +242,7 @@ Change model in `bootstrap/create_unified_config.py`:
 ```python
 model_config_key="OpenAI.gpt-4o-mini"  # Default; on the gateway's free tier
 # or
-model_config_key="Anthropic.claude-sonnet-4-5"  # Needs paid gateway credits
+model_config_key="Anthropic.claude-sonnet-5"  # Needs paid gateway credits
 ```
 
 ---
@@ -280,7 +282,7 @@ npx vercel env pull  # Refreshes token
 **"Unified extraction config not found"**
 ```bash
 python bootstrap/create_unified_config.py
-# Check LAUNCHDARKLY_SDK_KEY is set
+# Check LD_SDK_KEY (or LAUNCHDARKLY_SDK_KEY) is set
 ```
 
 **"No transcripts were successfully processed"**
@@ -290,8 +292,8 @@ python bootstrap/create_unified_config.py
 
 **LaunchDarkly connection issues**
 ```bash
-# Verify SDK key
-echo $LAUNCHDARKLY_SDK_KEY
+# Verify SDK key (LD_SDK_KEY or LAUNCHDARKLY_SDK_KEY)
+echo "${LD_SDK_KEY:-$LAUNCHDARKLY_SDK_KEY}"
 
 # Test initialization
 npm run dev

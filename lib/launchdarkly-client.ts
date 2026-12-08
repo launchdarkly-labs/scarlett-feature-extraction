@@ -12,6 +12,7 @@ import {
   initClient,
   inspectConfig,
   parseTemplate,
+  shutdown,
 } from "@launchdarkly/ai-server";
 import type { AiConfigRep, LDContext } from "@launchdarkly/ai-server";
 import { createOpenAI } from "@ai-sdk/openai";
@@ -20,8 +21,11 @@ import { generateText, jsonSchema, Output } from "ai";
 /**
  * Map a LaunchDarkly provider name to a Vercel AI Gateway provider slug.
  *
- * Inlined from the old VercelProvider.mapProvider. The current AI SDK has no
- * Vercel handler package, so the one mapping it supplied lives here now.
+ * @launchdarkly/ai-vercel-messages 1.x handles standard Vercel AI SDK calls,
+ * including AI Gateway and config `outputFormat` (it requires `ai@^7`, whereas
+ * this repo pins `ai@^6.0.7`). This tutorial uses a custom handler because it
+ * turns a LaunchDarkly tool's `parameters` JSON schema (with `toStrictSchema()`
+ * + `dropNulls()`) into `ai` v6's `Output.object()`.
  */
 function mapProvider(ldProviderName: string): string {
   const lowercased = ldProviderName.toLowerCase();
@@ -40,7 +44,6 @@ function mapLDModelToVercel(ldModelName: string): string {
     "claude-3-5-sonnet-20240620": "claude-3.5-sonnet-20240620",
     "claude-3-haiku-20240307": "claude-3-haiku",
     "claude-3-7-sonnet-latest": "claude-3.7-sonnet",
-    "claude-sonnet-4-5": "claude-sonnet-4.5",
     "claude-haiku-4-5": "claude-haiku-4.5",
 
     // Gemini models
@@ -58,10 +61,12 @@ function mapLDModelToVercel(ldModelName: string): string {
 /**
  * Resolve the Vercel AI Gateway credential for the current environment.
  *
- * On Vercel deployments only AI_GATEWAY_API_KEY works: VERCEL_OIDC_TOKEN
- * authenticates to Vercel platform services, not to the gateway. Locally the
- * API key still wins, so a stale VERCEL_OIDC_TOKEN from `npx vercel env pull`
- * (it expires every 12 hours) is only used when no API key is set.
+ * Vercel AI Gateway accepts deployment OIDC tokens, but this function only
+ * reads env vars and never fetches the request-scoped OIDC token
+ * (`getVercelOidcToken()`), so Vercel deployments require AI_GATEWAY_API_KEY.
+ * Locally the API key still wins, so a stale VERCEL_OIDC_TOKEN from
+ * `npx vercel env pull` (it expires every 12 hours) is only used when no API
+ * key is set.
  */
 function gatewayApiKey(): string {
   const isVercelDeployment = process.env.VERCEL === "1";
@@ -209,17 +214,22 @@ const extractionHandler = createHandler(
 let ldClientInstance: ld.LDClient | null = null;
 let initializationPromise: Promise<void> | null = null;
 
+function getSdkKey(): string {
+  const sdkKey =
+    process.env.LD_SDK_KEY?.trim() || process.env.LAUNCHDARKLY_SDK_KEY?.trim();
+
+  if (!sdkKey) {
+    throw new Error(
+      "No LaunchDarkly SDK key found. Set LD_SDK_KEY (or LAUNCHDARKLY_SDK_KEY) environment variable."
+    );
+  }
+
+  return sdkKey;
+}
+
 function getLDClient(): ld.LDClient {
   if (!ldClientInstance) {
-    const sdkKey = process.env.LAUNCHDARKLY_SDK_KEY?.trim();
-
-    if (!sdkKey) {
-      throw new Error(
-        "No LaunchDarkly SDK key found. Set LAUNCHDARKLY_SDK_KEY environment variable."
-      );
-    }
-
-    ldClientInstance = ld.init(sdkKey);
+    ldClientInstance = ld.init(getSdkKey());
   }
 
   return ldClientInstance;
@@ -237,11 +247,12 @@ async function ensureInitialized(): Promise<void> {
 }
 
 /**
- * Narrow a node-server-sdk context to the AI SDK's context type.
+ * Cast a node-server-sdk context to the AI SDK's context type.
  *
- * node-server-sdk's LDContext still admits the legacy keyless LDUser shape,
- * while the AI SDK requires `kind`. Every context this module builds sets it,
- * so the narrowing is safe here even though the compiler cannot see it.
+ * Both packages accept the same runtime context objects, but js-sdk-common's
+ * LDUser interface lacks an index signature while ai-server's LDUser type
+ * declares `[attribute: string]: unknown`. The cast satisfies TypeScript's
+ * structural check between those two types.
  */
 function toAIContext(context: ld.LDContext): LDContext {
   return context as LDContext;
@@ -257,14 +268,13 @@ export class LaunchDarklyAIClient {
 
   private ensureLDClient(): ld.LDClient {
     if (!this.ldClient) {
+      const sdkKey = getSdkKey();
       this.ldClient = getLDClient();
       // Hand the already-initialized client to the AI SDK. There is no
-      // separate AI client object to keep: config() uses this one. The cast
-      // covers one return-type difference: node-server-sdk's close() returns
-      // void where ai-server's LDClientInterface declares Promise<void>.
-      this.aiReady = initClient(
-        this.ldClient as unknown as Parameters<typeof initClient>[0]
-      );
+      // separate AI client object to keep: config() uses this one. Passing
+      // sdkKey ensures launchdarkly.project_id is populated even when
+      // LAUNCHDARKLY_SDK_KEY is used instead of LD_SDK_KEY.
+      this.aiReady = initClient(this.ldClient, { sdkKey });
     }
     return this.ldClient;
   }
@@ -332,7 +342,8 @@ export class LaunchDarklyAIClient {
    *
    * inspectConfig never throws, so a disabled config and an unreachable
    * LaunchDarkly both arrive as enabled:false rather than as an exception. It
-   * also emits no events, which is what this read-only accessor wants.
+   * also sends no AI generation or token tracking events, which is what this
+   * read-only accessor wants.
    */
   async getAIConfig(
     configKey: string,
@@ -370,11 +381,9 @@ export class LaunchDarklyAIClient {
 
   /** For process shutdown. The next call after this builds and awaits a new client. */
   async close(): Promise<void> {
-    if (ldClientInstance) {
-      await ldClientInstance.close();
-      ldClientInstance = null;
-      initializationPromise = null;
-    }
+    await shutdown();
+    ldClientInstance = null;
+    initializationPromise = null;
     this.ldClient = null;
     this.aiReady = null;
   }
