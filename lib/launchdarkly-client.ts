@@ -44,7 +44,8 @@ function mapLDModelToVercel(ldModelName: string): string {
     "claude-3-5-sonnet-20240620": "claude-3.5-sonnet-20240620",
     "claude-3-haiku-20240307": "claude-3-haiku",
     "claude-3-7-sonnet-latest": "claude-3.7-sonnet",
-    "claude-sonnet-4-5": "claude-sonnet-4.5",
+    "claude-sonnet-5-5": "claude-sonnet-5.5",
+    "claude-haiku-5-5": "claude-haiku-5.5",
     "claude-haiku-4-5": "claude-haiku-4.5",
 
     // Gemini models

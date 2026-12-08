@@ -242,7 +242,7 @@ Change model in `bootstrap/create_unified_config.py`:
 ```python
 model_config_key="OpenAI.gpt-4o-mini"  # Default; on the gateway's free tier
 # or
-model_config_key="Anthropic.claude-sonnet-4-5"  # Needs paid gateway credits
+model_config_key="Anthropic.claude-sonnet-5-5"  # Needs paid gateway credits
 ```
 
 ---
