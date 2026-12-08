@@ -22,9 +22,10 @@ import { generateText, jsonSchema, Output } from "ai";
  * Map a LaunchDarkly provider name to a Vercel AI Gateway provider slug.
  *
  * @launchdarkly/ai-vercel-messages 1.x handles standard Vercel AI SDK calls,
- * including AI Gateway and config `outputFormat`. This tutorial uses a custom
- * handler because it turns a LaunchDarkly tool's `parameters` JSON schema
- * (with `toStrictSchema()` + `dropNulls()`) into `ai` v6's `Output.object()`.
+ * including AI Gateway and config `outputFormat` (it requires `ai@^7`, whereas
+ * this repo pins `ai@^6.0.7`). This tutorial uses a custom handler because it
+ * turns a LaunchDarkly tool's `parameters` JSON schema (with `toStrictSchema()`
+ * + `dropNulls()`) into `ai` v6's `Output.object()`.
  */
 function mapProvider(ldProviderName: string): string {
   const lowercased = ldProviderName.toLowerCase();
@@ -61,10 +62,12 @@ function mapLDModelToVercel(ldModelName: string): string {
 /**
  * Resolve the Vercel AI Gateway credential for the current environment.
  *
- * On Vercel deployments only AI_GATEWAY_API_KEY works: VERCEL_OIDC_TOKEN
- * authenticates to Vercel platform services, not to the gateway. Locally the
- * API key still wins, so a stale VERCEL_OIDC_TOKEN from `npx vercel env pull`
- * (it expires every 12 hours) is only used when no API key is set.
+ * Vercel AI Gateway accepts deployment OIDC tokens, but this function only
+ * reads env vars and never fetches the request-scoped OIDC token
+ * (`getVercelOidcToken()`), so Vercel deployments require AI_GATEWAY_API_KEY.
+ * Locally the API key still wins, so a stale VERCEL_OIDC_TOKEN from
+ * `npx vercel env pull` (it expires every 12 hours) is only used when no API
+ * key is set.
  */
 function gatewayApiKey(): string {
   const isVercelDeployment = process.env.VERCEL === "1";

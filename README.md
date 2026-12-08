@@ -8,7 +8,7 @@ Built with **LaunchDarkly AI configs** and **Vercel AI Gateway** for dynamic sch
 
 ## What You Get
 
-📊 **40-65 structured data fields per call** including sentiment scores, deal signals, engagement metrics, and call-specific insights - all exportable as CSV for your CRM or analytics tools.
+📊 **50-70 structured data fields per call** including sentiment scores, deal signals, engagement metrics, and call-specific insights - all exportable as CSV for your CRM or analytics tools.
 
 ---
 
@@ -63,7 +63,7 @@ Upload Transcripts (.txt or .md)
     ↓
 AI analyzes content and selects appropriate schema
     ↓
-Extracts 40-65 fields in single LLM call
+Extracts 50-70 fields in single LLM call
     ↓
 CSV downloads automatically
 ```
@@ -74,12 +74,12 @@ The AI automatically selects the best schema based on transcript content:
 
 | Schema | Type | Fields | Use Case |
 |--------|------|--------|----------|
-| **A** | Prospecting | ~43 | Cold outreach, first contact, gatekeeper conversations |
-| **B** | Discovery | ~48 | BANT qualification, needs assessment, pain point identification |
-| **C** | Demo | ~58 | Product demonstrations, feature walkthroughs, POC discussions |
-| **D** | Proposal | ~53 | Pricing negotiations, contract terms, commercial discussions |
-| **E** | Technical | ~63 | Architecture reviews, integration planning, technical deep-dives |
-| **F** | Customer Success | ~53 | QBRs, renewal discussions, expansion opportunities |
+| **A** | Prospecting | 50 | Cold outreach, first contact, gatekeeper conversations |
+| **B** | Discovery | 55 | BANT qualification, needs assessment, pain point identification |
+| **C** | Demo | 65 | Product demonstrations, feature walkthroughs, POC discussions |
+| **D** | Proposal | 60 | Pricing negotiations, contract terms, commercial discussions |
+| **E** | Technical | 70 | Architecture reviews, integration planning, technical deep-dives |
+| **F** | Customer Success | 60 | QBRs, renewal discussions, expansion opportunities |
 
 **Core Fields** (in all schemas):
 - **Identity**: transcript_id, customer_company_name, salesperson_name, call_date
@@ -168,7 +168,7 @@ npx vercel --prod
 
 **Vercel Setup:**
 1. Add `LD_SDK_KEY` (or `LAUNCHDARKLY_SDK_KEY`) in project settings
-2. Add `AI_GATEWAY_API_KEY` in project settings (`VERCEL_OIDC_TOKEN` does not authenticate to Vercel AI Gateway in production deployments)
+2. Add `AI_GATEWAY_API_KEY` in project settings (Vercel AI Gateway accepts deployment OIDC tokens, but this app's `gatewayApiKey()` does not read the request-scoped OIDC token, so a gateway API key is required on deployments)
 3. Build configured with `.npmrc` and `next.config.js`
 
 **Production URL**: https://vercel-tan-beta-71.vercel.app
